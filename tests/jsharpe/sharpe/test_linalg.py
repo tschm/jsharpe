@@ -92,7 +92,7 @@ def test_minimum_variance_weights_match_convex_solver():
 
     solver_w = cp.Variable(shape=V.shape[0])
     problem = cp.Problem(cp.Minimize(cp.quad_form(solver_w, V)), [solver_w.sum() == 1])
-    problem.solve()
+    problem.solve(solver=cp.CLARABEL)
     assert np.allclose(solver_w.value, w, atol=1e-10)
 
 

@@ -123,11 +123,16 @@ marimo-folder = "book/marimo/notebooks"
 # explaining that pinning it here defeats `rhiza_ci.yml`'s per-caller export (rhiza #1545):
 # the workflow chooses the matrix per consumer, and a value in this file would override it
 # for every run. Leave it unset unless this repo genuinely needs more platforms.
-#
-# license-ignore-packages is also deliberately absent. `.rhiza/make.d/marimo.mk` appended
-# `docutils`, which reports a GPL classifier and would fail the copyleft scan — but
-# rhiza-task appends it itself when marimo is in the task registry. Verified: `license`
-# passes with this setting unset.
+
+# scipy is BSD-3-Clause, but its wheel's License metadata is the whole bundled LICENSES
+# text, which includes the vendored libgfortran/libquadmath runtime -- "GPL-3.0-or-later
+# WITH GCC-exception-3.1" and "LGPL-2.1-or-later".
+# `--fail-on=GPL;LGPL;AGPL --partial-match` matches those substrings and fails the
+# `license` gate. That is no copyleft obligation -- the GCC runtime exception permits
+# linking non-GPL code -- so this is a false positive: exempt scipy by name rather than
+# loosening the fail-on list.
+# rhiza-task still appends `docutils` itself because marimo is in the task registry.
+license-ignore-packages = ["scipy"]
 
 [tool.bumpversion]
 # Authoritative list of every location this repo's own version is written.

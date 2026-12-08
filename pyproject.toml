@@ -34,7 +34,7 @@ Issues = "https://github.com/tschm/jsharpe/issues"
 
 [dependency-groups]
 dev = [
-    "marimo==0.25.2",
+    "marimo==0.26.0",
     "cvxpy-base>=1.7.0",
     "clarabel>=0.11",
     "jinja2>=3.1.6",

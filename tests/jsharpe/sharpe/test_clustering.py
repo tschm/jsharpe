@@ -26,9 +26,9 @@ def test_effective_rank_limiting_cases():
 
 def test_effective_rank_within_bounds():
     """Effective rank of a correlation matrix lies between 1 and its dimension."""
-    np.random.seed(1)
+    rng = np.random.default_rng(1)
     C, _, _ = get_random_correlation_matrix(
-        number_of_trials=30, effective_number_of_trials=5, number_of_observations=200, noise=0.05
+        number_of_trials=30, effective_number_of_trials=5, number_of_observations=200, noise=0.05, rng=rng
     )
     assert 1 <= effective_rank(C) <= 30
 
@@ -38,10 +38,11 @@ def test_effective_rank_within_bounds():
 
 def test_number_of_clusters_basic():
     """Returns a valid cluster count, a per-k quality dict, and a labels array."""
-    np.random.seed(7)
+    rng = np.random.default_rng(7)
     C, _, _ = get_random_correlation_matrix(
-        number_of_trials=30, effective_number_of_trials=5, number_of_observations=200, noise=0.05
+        number_of_trials=30, effective_number_of_trials=5, number_of_observations=200, noise=0.05, rng=rng
     )
+    np.random.seed(7)  # number_of_clusters' k-means draws from numpy's global state
     n, qualities, labels = number_of_clusters(C, retries=3, max_clusters=10)
     assert 2 <= n <= 10
     assert set(qualities.keys()) == set(range(2, 11))
@@ -62,11 +63,12 @@ def test_number_of_clusters_identity_matrix():
 
 def test_number_of_clusters_block_structure():
     """A low-noise block-structured matrix recovers approximately the true cluster count."""
-    np.random.seed(0)
+    rng = np.random.default_rng(0)
     C, _, true_clusters = get_random_correlation_matrix(
-        number_of_trials=20, effective_number_of_trials=4, number_of_observations=500, noise=0.01
+        number_of_trials=20, effective_number_of_trials=4, number_of_observations=500, noise=0.01, rng=rng
     )
     true_k = len(np.unique(true_clusters))
+    np.random.seed(0)  # number_of_clusters' k-means draws from numpy's global state
     k, _qualities, _labels = number_of_clusters(C, retries=5, max_clusters=8)
     assert abs(k - true_k) <= 2
 

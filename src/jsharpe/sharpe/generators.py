@@ -12,7 +12,7 @@ import scipy
 from .linalg import ppoints
 
 
-def _sample_block_sizes(number_of_trials: int, effective_number_of_trials: int) -> np.ndarray:
+def _sample_block_sizes(number_of_trials: int, effective_number_of_trials: int, rng: np.random.Generator) -> np.ndarray:
     """Sample positive block sizes partitioning ``number_of_trials`` into blocks.
 
     Draws random block boundaries until every one of the
@@ -21,6 +21,7 @@ def _sample_block_sizes(number_of_trials: int, effective_number_of_trials: int) 
     Args:
         number_of_trials: Total number of series to partition.
         effective_number_of_trials: Number of (non-empty) blocks to produce.
+        rng: Random number generator used to draw the block boundaries.
 
     Returns:
         Array of ``effective_number_of_trials`` positive block sizes summing to
@@ -29,7 +30,7 @@ def _sample_block_sizes(number_of_trials: int, effective_number_of_trials: int) 
     while True:
         block_positions = [
             0,
-            *sorted(np.random.choice(number_of_trials, effective_number_of_trials - 1, replace=True)),
+            *sorted(rng.choice(number_of_trials, effective_number_of_trials - 1, replace=True)),
             number_of_trials,
         ]
         block_sizes = np.diff(block_positions)
@@ -44,6 +45,8 @@ def generate_autocorrelated_non_gaussian_data(
     name: str = "gaussian",
     rho: float | None = None,
     gaussian_autocorrelation: float = 0,
+    *,
+    rng: np.random.Generator | None = None,
 ) -> np.ndarray:
     """Generate autocorrelated non-Gaussian return data for simulation.
 
@@ -63,16 +66,20 @@ def generate_autocorrelated_non_gaussian_data(
             "severe". Default "gaussian".
         rho: Autocorrelation coefficient. If None, uses gaussian_autocorrelation.
         gaussian_autocorrelation: Autocorrelation for Gaussian case. Default 0.
+        rng: Random number generator. Default: a fresh, unseeded
+            ``np.random.default_rng()``. Pass a seeded generator for
+            reproducible output.
 
     Returns:
         Array of shape (N, n) containing simulated returns.
 
     Example:
-        >>> np.random.seed(42)
-        >>> X = generate_autocorrelated_non_gaussian_data(100, 2, SR0=0.1, name="mild")
+        >>> rng = np.random.default_rng(42)
+        >>> X = generate_autocorrelated_non_gaussian_data(100, 2, SR0=0.1, name="mild", rng=rng)
         >>> X.shape
         (100, 2)
     """
+    rng = np.random.default_rng() if rng is None else rng
     if rho is None:
         # With the distributions we consider the autocorrelation is almost the same.
         rho = gaussian_autocorrelation
@@ -81,11 +88,11 @@ def generate_autocorrelated_non_gaussian_data(
 
     # Marginal distribution: ppf
     R = 10_000
-    marginal = generate_non_gaussian_data(R, 1, SR0=SR0, name=name)[:, 0]
+    marginal = generate_non_gaussian_data(R, 1, SR0=SR0, name=name, rng=rng)[:, 0]
     ppf = scipy.interpolate.interp1d(ppoints(R), sorted(marginal), fill_value="extrapolate")
 
     # AR(1) processes
-    X = np.random.normal(size=shape)
+    X = rng.normal(size=shape)
     for i in range(1, shape[0]):
         X[i, :] = rho * X[i - 1, :] + np.sqrt(1 - rho**2) * X[i, :]
 
@@ -103,6 +110,8 @@ def get_random_correlation_matrix(
     effective_number_of_trials: int = 10,
     number_of_observations: int = 200,
     noise: float = 0.1,
+    *,
+    rng: np.random.Generator | None = None,
 ) -> tuple[np.ndarray, np.ndarray, np.ndarray]:
     """Generate a random correlation matrix with block structure.
 
@@ -115,6 +124,9 @@ def get_random_correlation_matrix(
         effective_number_of_trials: Number of clusters. Default 10.
         number_of_observations: Number of time periods to simulate. Default 200.
         noise: Noise level added to each series. Default 0.1.
+        rng: Random number generator. Default: a fresh, unseeded
+            ``np.random.default_rng()``. Pass a seeded generator for
+            reproducible output.
 
     Returns:
         Tuple of (C, X, clusters):
@@ -123,21 +135,22 @@ def get_random_correlation_matrix(
             - clusters: Cluster assignment for each strategy
 
     Example:
-        >>> np.random.seed(42)
+        >>> rng = np.random.default_rng(42)
         >>> C, X, clusters = get_random_correlation_matrix(
-        ...     number_of_trials=20, effective_number_of_trials=4
+        ...     number_of_trials=20, effective_number_of_trials=4, rng=rng
         ... )
         >>> C.shape
         (20, 20)
         >>> np.allclose(np.diag(C), 1)  # Diagonal is all ones
         True
     """
-    block_sizes = _sample_block_sizes(number_of_trials, effective_number_of_trials)
+    rng = np.random.default_rng() if rng is None else rng
+    block_sizes = _sample_block_sizes(number_of_trials, effective_number_of_trials, rng)
     clusters = np.array([block_number for block_number, size in enumerate(block_sizes) for _ in range(size)])
-    X0 = np.random.normal(size=(number_of_observations, effective_number_of_trials))
+    X0 = rng.normal(size=(number_of_observations, effective_number_of_trials))
     X = np.zeros(shape=(number_of_observations, number_of_trials))
     for i, cluster in enumerate(clusters):
-        X[:, i] = X0[:, cluster] + noise * np.random.normal(size=number_of_observations)
+        X[:, i] = X0[:, cluster] + noise * rng.normal(size=number_of_observations)
     C = np.asarray(np.corrcoef(X, rowvar=False))
     np.fill_diagonal(C, 1)  # rounding errors
     C = np.clip(C, -1, 1)
@@ -150,6 +163,7 @@ def generate_non_gaussian_data(
     *,
     SR0: float = 0,
     name: str = "severe",
+    rng: np.random.Generator | None = None,
 ) -> np.ndarray:
     """Generate non-Gaussian return data with specified characteristics.
 
@@ -167,6 +181,9 @@ def generate_non_gaussian_data(
             - "moderate": Moderate negative skew and excess kurtosis
             - "severe": Strong negative skew and excess kurtosis
             Default "severe".
+        rng: Random number generator. Default: a fresh, unseeded
+            ``np.random.default_rng()``. Pass a seeded generator for
+            reproducible output.
 
     Returns:
         Array of shape (nr, nc) containing simulated returns.
@@ -175,8 +192,8 @@ def generate_non_gaussian_data(
         ValueError: If name is not a valid distribution type.
 
     Example:
-        >>> np.random.seed(42)
-        >>> X = generate_non_gaussian_data(1000, 1, SR0=0.2, name="mild")
+        >>> rng = np.random.default_rng(42)
+        >>> X = generate_non_gaussian_data(1000, 1, SR0=0.2, name="mild", rng=rng)
         >>> X.shape
         (1000, 1)
     """
@@ -188,6 +205,7 @@ def generate_non_gaussian_data(
     }
     if name not in configs:
         raise ValueError(f"Unknown distribution name {name!r}; valid names are {sorted(configs)}.")
+    generator = np.random.default_rng() if rng is None else rng
 
     def mixture_variance(
         p_tail: float,
@@ -230,9 +248,9 @@ def generate_non_gaussian_data(
         mu_core0 = -p * mu_tail / (1.0 - p)
         std0 = np.sqrt(mixture_variance(p, mu_tail, sig_tail, mu_core0, sig_core))
         mu_shift = SR0 * std0  # sets population Sharpe to SR0, preserves skew/kurt
-        mask = np.random.uniform(size=(reps, T)) < p
-        X = np.random.normal(mu_core0 + mu_shift, sig_core, size=(reps, T))
-        X[mask] = np.random.normal(mu_tail + mu_shift, sig_tail, size=mask.sum())
+        mask = generator.uniform(size=(reps, T)) < p
+        X = generator.normal(mu_core0 + mu_shift, sig_core, size=(reps, T))
+        X[mask] = generator.normal(mu_tail + mu_shift, sig_tail, size=mask.sum())
         return X
 
     return gen_with_true_SR0(nr, nc, configs[name], SR0)

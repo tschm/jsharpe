@@ -22,8 +22,8 @@ from jsharpe import (
 @pytest.mark.parametrize("name", ["gaussian", "mild", "moderate", "severe"])
 def test_generate_non_gaussian_data_sr0_shift(name):
     """Generated non-Gaussian data should have a sample SR close to the requested SR0."""
-    np.random.seed(0)
-    X = generate_non_gaussian_data(4000, 1, SR0=0.2, name=name)
+    rng = np.random.default_rng(0)
+    X = generate_non_gaussian_data(4000, 1, SR0=0.2, name=name, rng=rng)
     sr = float(X.mean()) / float(X.std(ddof=0))
     assert sr == pytest.approx(0.2, abs=0.05)
 
@@ -36,25 +36,29 @@ def test_generate_non_gaussian_data_rejects_unknown_name():
 
 def test_generate_autocorrelated_non_gaussian_data_recovers_rho():
     """AR(1) non-Gaussian data has mean lag-1 autocorrelation close to the target rho."""
-    np.random.seed(0)
+    rng = np.random.default_rng(0)
     N, n, rho = 800, 4, 0.3
-    X = generate_autocorrelated_non_gaussian_data(N, n, SR0=0.0, name="mild", rho=rho, gaussian_autocorrelation=0.0)
+    X = generate_autocorrelated_non_gaussian_data(
+        N, n, SR0=0.0, name="mild", rho=rho, gaussian_autocorrelation=0.0, rng=rng
+    )
     assert X.shape == (N, n)
     assert autocorrelation(X) == pytest.approx(rho, abs=0.08)
 
 
 def test_generate_autocorrelated_non_gaussian_data_rho_none_uses_gaussian_autocorrelation():
     """When rho is None the gaussian_autocorrelation argument is used instead."""
-    np.random.seed(42)
-    X = generate_autocorrelated_non_gaussian_data(200, 2, SR0=0.0, name="gaussian", gaussian_autocorrelation=0.2)
+    rng = np.random.default_rng(42)
+    X = generate_autocorrelated_non_gaussian_data(
+        200, 2, SR0=0.0, name="gaussian", gaussian_autocorrelation=0.2, rng=rng
+    )
     assert X.shape == (200, 2)
 
 
 def test_get_random_correlation_matrix_structure():
     """Random correlation matrix is symmetric with unit diagonal and in-range cluster labels."""
-    np.random.seed(1)
+    rng = np.random.default_rng(1)
     C, X, clusters = get_random_correlation_matrix(
-        number_of_trials=30, effective_number_of_trials=5, number_of_observations=200, noise=0.05
+        number_of_trials=30, effective_number_of_trials=5, number_of_observations=200, noise=0.05, rng=rng
     )
     assert C.shape == (30, 30)
     assert X.shape == (200, 30)
@@ -68,9 +72,9 @@ def test_get_random_correlation_matrix_structure():
 
 def test_get_random_correlation_matrix_blocks_are_non_empty():
     """Every one of the requested clusters is populated (no empty block)."""
-    np.random.seed(3)
+    rng = np.random.default_rng(3)
     _, _, clusters = get_random_correlation_matrix(
-        number_of_trials=40, effective_number_of_trials=6, number_of_observations=100, noise=0.1
+        number_of_trials=40, effective_number_of_trials=6, number_of_observations=100, noise=0.1, rng=rng
     )
     assert len(np.unique(clusters)) == 6
 
@@ -96,13 +100,14 @@ def test_get_random_correlation_matrix_is_well_formed(seed, number_of_trials, ef
     Cluster labels are consistent with the requested block count.
     """
     effective_number_of_trials = min(effective_number_of_trials, number_of_trials)
-    np.random.seed(seed)
+    rng = np.random.default_rng(seed)
 
     C, X, clusters = get_random_correlation_matrix(
         number_of_trials=number_of_trials,
         effective_number_of_trials=effective_number_of_trials,
         number_of_observations=60,
         noise=noise,
+        rng=rng,
     )
 
     assert C.shape == (number_of_trials, number_of_trials)

@@ -108,6 +108,6 @@ def minimum_variance_weights_for_correlated_assets(V: np.ndarray) -> np.ndarray:
     """
     ones = np.ones(shape=V.shape[0])
     S = robust_covariance_inverse(V)
-    w = S @ ones
-    w = w / np.sum(w)
-    return w
+    w: np.ndarray = S @ ones
+    weights: np.ndarray = w / np.sum(w)
+    return weights

@@ -93,7 +93,8 @@ def adjusted_p_values_sidak(ps: np.ndarray) -> np.ndarray:
         np.True_
     """
     M = len(ps)
-    return 1 - (1 - ps) ** M
+    adjusted: np.ndarray = 1 - (1 - ps) ** M
+    return adjusted
 
 
 def adjusted_p_values_holm(ps: np.ndarray, *, variant: str = "bonferroni") -> np.ndarray:

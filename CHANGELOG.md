@@ -5,6 +5,88 @@ All notable changes to this project are documented in this file.
 The format is based on [Keep a Changelog](https://keepachangelog.com),
 and entries are generated from [Conventional Commits](https://www.conventionalcommits.org).
 
+## [0.6.4] - 2026-12-20
+
+### Bug Fixes
+- *(deps)* Bump locked packages with known advisories (#345)
+- Exempt scipy from license compliance scan (#349)
+- Use a local numpy Generator in generators.py (#354)
+
+### Documentation
+- Document public API & semver/deprecation policy (#280) (#282)
+- Add a paper validating the Sharpe-ratio inference against simulation (#312)
+
+### Dependencies
+- *(deps)* Use rhiza's downstream dependabot config (#341)
+- *(deps)* Use cvxpy-base with only the Clarabel solver (#346)
+
+### Maintenance
+- Update rhiza to v1.1.3 (#262)
+- Chore(deps)(deps): bump docker/login-action in the github-actions group (#267)
+- Chore(deps-dev)(deps-dev): bump the python-dependencies group with 2 updates (#266)
+- Drop rhiza-tools tooling from make targets (#268)
+- Remove rhiza benchmark and mutation workflows (#269)
+- Update rhiza template to v1.2.1 (#278)
+- *(pyproject)* Modernize Python version and license metadata (#289)
+- Chore(deps-dev)(deps-dev): bump hypothesis (#288)
+- Chore(deps)(deps): bump the github-actions group with 13 updates (#287)
+- Chore(deps)(deps): bump docker/login-action in the github-actions group (#291)
+- Chore(deps-dev)(deps-dev): bump the python-dependencies group with 3 updates (#290)
+- Update rhiza to v1.2.5 (#293)
+- Chore(deps-dev)(deps-dev): bump the python-dependencies group with 2 updates (#295)
+- Chore(deps)(deps): bump the github-actions group with 3 updates (#294)
+- Drop the lint dependency group (#298)
+- Update rhiza to v1.3.2 (#299)
+- Update rhiza to v1.3.3 (#302)
+- Chore(deps-dev)(deps-dev): bump hypothesis (#301)
+- Chore(deps)(deps): bump the github-actions group with 2 updates (#300)
+- Update rhiza to v1.3.4 (#303)
+- Remove .rhiza/.env and .rhiza/.gitignore (#304)
+- Update rhiza to v1.4.2 (#306)
+- Retire fuzzing, take the GitHub meta files back from the template (#307)
+- Update rhiza to v1.5.0 (#308)
+- Prune exclude entries the template no longer ships (#309)
+- Update rhiza to v1.5.1 (#310)
+- Enable the github-paper template (#311)
+- Update rhiza to v1.5.2 (#313)
+- Update rhiza to v1.6.0 (#314)
+- Chore(deps-dev)(deps-dev): bump the python-dependencies group with 2 updates (#315)
+- Chore(deps)(deps): bump pymdown-extensions from 10.21.3 to 11.0.1 (#316)
+- Update rhiza to v1.7.1 (#317)
+- Update rhiza to v1.8.0 (#318)
+- Derive the version from the git tag with hatch-vcs (#319)
+- Chore(deps-dev)(deps-dev): bump the python-dependencies group across 1 directory with 2 updates (#321)
+- Chore(deps-dev)(deps-dev): bump pandas in the python-dependencies group (#322)
+- Chore(deps-dev)(deps-dev): bump the python-dependencies group with 3 updates (#323)
+- Chore(deps-dev)(deps-dev): bump the python-dependencies group with 2 updates (#325)
+- Chore(deps)(deps): bump the github-actions group with 8 updates (#324)
+- Chore(deps)(deps): bump the github-actions group across 1 directory with 12 updates (#329)
+- Chore(deps-dev)(deps-dev): bump the python-dependencies group across 1 directory with 4 updates (#331)
+- Chore(deps)(deps): bump the github-actions group with 9 updates (#332)
+- Chore(deps-dev)(deps-dev): bump the python-dependencies group with 2 updates (#333)
+- Chore(deps)(deps): bump the github-actions group with 8 updates (#334)
+- Chore(deps-dev)(deps-dev): bump hypothesis (#335)
+- Update rhiza to v1.13.0 (#336)
+- Stop Renovate updating template-owned rhiza workflows (#338)
+- Drop Renovate in favour of Dependabot (#340)
+- Update rhiza to v1.14.0 (#342)
+- Update rhiza to v1.14.1 (#343)
+- Update rhiza to v1.14.2 (#344)
+- Update rhiza to v1.14.3 (#347)
+- Update rhiza to v1.15.0 (#348)
+- Update rhiza to v1.15.1 (#350)
+- Update rhiza to v1.15.2 (#352)
+- Update rhiza to v1.15.3 (#353)
+- Chore(deps-dev)(deps-dev): bump the python-dependencies group across 1 directory with 3 updates (#351)
+- Drop support for Python 3.11 (#355)
+
+### Other Changes
+- Reduce number_of_clusters complexity + add invariant tests (#263, #264) (#265)
+- Close scorecard issues #272–#277 (#281)
+- Harden validation, add property tests, drop stale docs (#283, #284, #285) (#286)
+- Delete .clusterfuzzlite directory (#297)
+- Update template.yml to exclude specific paths (#305)
+
 ## [0.6.3] - 2026-07-09
 
 ### New Features
@@ -25,6 +107,7 @@ and entries are generated from [Conventional Commits](https://www.conventionalco
 - Sync Rhiza template v0.19.4 → v0.19.6 (#249)
 - Sync Rhiza template v0.19.6 → v0.19.9 (#252)
 - Fix README to reference real 'make test' target (#254)
+- Bump version 0.6.2 → 0.6.3
 
 ## [0.6.2] - 2026-06-18
 
@@ -33,8 +116,10 @@ and entries are generated from [Conventional Commits](https://www.conventionalco
 - Install jsharpe (non-editable) so mkdocstrings can import it in book build (#244)
 
 ### Maintenance
+- Bump rhiza template to v0.11.0 (#224)
 - Update rhiza to v0.15.1 (#226)
 - Update rhiza to v0.15.2 (#227)
+- Bump rhiza to v0.17.0 (#228)
 - Resolve rhiza v0.17.0 sync conflicts
 - Add pip dependabot entry for .rhiza/requirements
 - Update rhiza to v0.18.4 (#231)

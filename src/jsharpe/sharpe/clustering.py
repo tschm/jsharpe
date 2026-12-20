@@ -248,9 +248,9 @@ def number_of_clusters(
 
     Example:
         >>> from jsharpe.sharpe.generators import get_random_correlation_matrix
-        >>> np.random.seed(42)
+        >>> rng = np.random.default_rng(42)
         >>> C, _, _ = get_random_correlation_matrix(
-        ...     number_of_trials=20, effective_number_of_trials=4
+        ...     number_of_trials=20, effective_number_of_trials=4, rng=rng
         ... )
         >>> n, qualities, labels = number_of_clusters(C, retries=3, max_clusters=8)
         >>> 2 <= n <= 8

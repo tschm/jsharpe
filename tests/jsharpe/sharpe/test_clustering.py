@@ -42,6 +42,7 @@ def test_number_of_clusters_basic():
     C, _, _ = get_random_correlation_matrix(
         number_of_trials=30, effective_number_of_trials=5, number_of_observations=200, noise=0.05, rng=rng
     )
+    np.random.seed(7)  # number_of_clusters' k-means draws from numpy's global state
     n, qualities, labels = number_of_clusters(C, retries=3, max_clusters=10)
     assert 2 <= n <= 10
     assert set(qualities.keys()) == set(range(2, 11))
@@ -67,6 +68,7 @@ def test_number_of_clusters_block_structure():
         number_of_trials=20, effective_number_of_trials=4, number_of_observations=500, noise=0.01, rng=rng
     )
     true_k = len(np.unique(true_clusters))
+    np.random.seed(0)  # number_of_clusters' k-means draws from numpy's global state
     k, _qualities, _labels = number_of_clusters(C, retries=5, max_clusters=8)
     assert abs(k - true_k) <= 2
 

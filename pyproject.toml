@@ -96,7 +96,9 @@ mkdocs-extra-packages = [".", "mkdocstrings[python]"]
 # test_version_follows_semver (empty string against the semver regex) and the git-tag
 # comparison (InvalidVersion on ""). 0.6.0 is the first release that asks whether the
 # version is dynamic and skips those two assertions; there is no older version to pin.
-pytest-rhiza = "pytest-rhiza==0.6.0"
+#
+# Raised 0.6.0 -> 0.9.0 to pick up the newer checks; 0.6.0 stays the oldest that works here.
+pytest-rhiza = "pytest-rhiza==0.9.0"
 
 # NOT a migrated value — a fix. The make layer and the deleted `.rhiza/.env` both said
 # `docs/notebooks`, which is also the CLI default, but this repo keeps its notebooks in
